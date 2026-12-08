@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b12">
+<title>KARAN CINEMA V3</title>
+<style>
+:root{--bg:#090b12;--panel:#171c2b;--panel2:#111522;--line:#34394a;--pink:#ff3155;--muted:#aaa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 5%;background:#111522ed;border-bottom:1px solid #ffffff12;backdrop-filter:blur(12px)}
+.logo{font-size:22px;font-weight:800;letter-spacing:.3px;color:var(--pink);white-space:nowrap}
+.logo span{color:white}
+nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav a{font-size:14px;color:#ddd;text-decoration:none;cursor:pointer}
+nav a:hover,nav a:focus-visible{color:var(--pink)}
+#userName{color:#ff7189;font-size:13px}
+.btn{border:0;border-radius:8px;padding:12px 18px;background:var(--pink);color:white;font-weight:bold}
+.btn:hover{filter:brightness(1.1)}
+.btn-secondary{border:1px solid #ffffff33;border-radius:8px;padding:11px 16px;background:#ffffff0e;color:white}
+.logout{border:0;border-radius:7px;padding:9px 12px;background:#303544;color:white}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 35%,#291327,#090b12 68%);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.profile{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid var(--pink);box-shadow:0 0 35px #ff315577}
+#splash h1{margin:18px 0 4px;color:var(--pink);font-size:32px}
+#splash p{color:#bbb}
+.loading{width:170px;height:5px;border-radius:10px;margin-top:18px;overflow:hidden;background:#333}
+.loading div{height:100%;width:0;background:var(--pink);animation:load 1.6s forwards}
+@keyframes load{to{width:100%}}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#090b12,#251020)}
+.auth-box{width:100%;max-width:410px;padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px;text-align:center;box-shadow:0 10px 40px #0008}
+.auth-box h1{color:var(--pink)}
+.auth-box input{display:block;width:100%;padding:14px;margin:15px 0;background:#090e1a;color:white;border:1px solid #444;border-radius:8px}
+.auth-box .btn{width:100%;margin-top:8px}
+.small{font-size:12px;color:#aaa;line-height:1.6}
+#app{min-height:100vh}
+.hero{position:relative;isolation:isolate;overflow:hidden;margin:24px 4%;padding:48px 34px;min-height:310px;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(100deg,#111522 2%,#291327 57%,#111522 100%);display:flex;align-items:center}
+.hero:after{content:"";position:absolute;z-index:-1;width:380px;height:380px;right:6%;top:-35px;border-radius:50%;background:radial-gradient(circle,#ff315555,#a52a7844 35%,transparent 70%);filter:blur(8px)}
+.hero-copy{max-width:650px}
+.eyebrow{color:var(--pink);font-weight:bold;letter-spacing:1.8px;font-size:12px;text-transform:uppercase}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.04;margin:12px 0}
+.hero p{max-width:520px;color:#ccc;line-height:1.7}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.search-area{padding:8px 5%;display:grid;grid-template-columns:minmax(180px,1fr) 180px 160px;gap:10px}
+input,select{padding:13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:white}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #ff7890;outline-offset:2px}
+#search{min-width:0}
+section{padding:24px 5%}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:17px}
+.section-title{font-size:23px;margin:0}
+.section-note{color:var(--muted);font-size:13px;margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.movie{background:var(--panel);border:1px solid #ffffff0e;border-radius:12px;overflow:hidden;transition:transform .2s,border-color .2s}
+.movie:hover{transform:translateY(-4px);border-color:#ff315566}
+.poster-wrap{position:relative;background:#252b3b}
+.poster{display:block;width:100%;height:230px;object-fit:cover;background:#252b3b}
+.badge{position:absolute;top:10px;left:10px;padding:5px 8px;border-radius:20px;background:#090b12dc;color:#ffdce3;font-size:11px}
+.movie-info{padding:12px}
+.movie-info h3{font-size:15px;margin:0 0 7px}
+.movie-meta{font-size:12px;color:#aaa;margin:0 0 8px}
+.movie-info .summary{font-size:12px;color:#c6c6c6;line-height:1.5;min-height:36px;margin:0}
+.card-actions{display:flex;gap:7px;margin-top:12px}
+.card-actions button{flex:1;min-width:0;border:0;border-radius:6px;padding:8px 6px;background:var(--pink);color:#fff;font-size:12px;font-weight:bold}
+.card-actions .save-btn{flex:0 0 38px;background:#303544;font-size:15px}
+.card-actions .save-btn.saved{color:#ff7890;background:#48202d}
+.empty{padding:28px 18px;border:1px dashed #454b5e;border-radius:12px;color:#bbb;text-align:center;line-height:1.6}
+#watchlist{background:#0d1019}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:center}
+.plan h3{margin:10px 0}
+.plan p{min-height:72px;color:#bbb;line-height:1.7;font-size:13px}
+.plan.featured{border-color:#ff3155;box-shadow:0 0 22px #ff315522}
+.price{font-size:30px;color:var(--pink);font-weight:bold}
+.price small{font-size:13px;color:#aaa;font-weight:normal}
+.plan-status{display:inline-block;padding:7px 10px;border:1px solid #ffffff22;border-radius:20px;color:#ff9aad;font-size:10px;font-weight:bold;letter-spacing:1px}
+footer{text-align:center;padding:28px;color:#888;font-size:13px}
+.overlay{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{position:relative;width:min(720px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid #ffffff22;border-radius:16px;box-shadow:0 20px 70px #000b}
+.modal-close{position:absolute;z-index:2;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#090b12dd;color:white;font-size:22px}
+.detail-layout{display:grid;grid-template-columns:240px 1fr}
+.detail-poster{width:100%;height:100%;min-height:340px;object-fit:cover;background:#252b3b}
+.detail-copy{padding:32px 26px}
+.detail-copy h2{font-size:30px;margin:8px 0}
+.detail-copy p{color:#ccc;line-height:1.7}
+.detail-meta{color:#ff9aad;font-size:13px}
+.player-box{width:min(760px,100%);padding:20px;background:var(--panel);border-radius:15px}
+.player-box video{display:block;width:100%;max-height:70vh;background:#000;margin-top:14px}
+#playerMessage{color:#ccc;line-height:1.6}
+.toast{position:fixed;z-index:50;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 16px;border-radius:8px;background:#242a39;color:white;box-shadow:0 8px 28px #0009}
+@media(max-width:700px){
+ header{padding:13px 4%;align-items:flex-start;flex-direction:column}
+ nav{gap:12px}
+ nav a{font-size:13px}
+ .hero{margin:15px;padding:30px 20px;min-height:275px}
+ .search-area{grid-template-columns:1fr 1fr;padding:8px 4%}
+ #search{grid-column:1/-1}
+ section{padding:20px 4%}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+ .poster{height:200px}
+ .detail-layout{grid-template-columns:1fr}
+ .detail-poster{height:240px;min-height:0}
+ .detail-copy{padding:23px}
+}
+@media(max-width:390px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.poster{height:175px}.logo{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="splash" aria-label="Loading KARAN CINEMA">
+ <img src="karan-photo.jpg" class="profile" alt="Karan" onerror="this.style.display='none'">
+ <h1>KARAN CINEMA</h1><p>WELCOME TO MY CINEMA 🎬</p>
+ <div class="loading"><div></div></div><p>Loading your experience...</p>
+</div>
+
+<div id="auth" class="hidden">
+ <form class="auth-box" id="welcomeForm">
+  <h1>🎬 KARAN CINEMA</h1>
+  <h2>Welcome to your cinema</h2>
+  <p style="color:#aaa">Enter a name to preview the catalog.</p>
+  <input id="profileName" maxlength="32" placeholder="Your name (optional)" autocomplete="name">
+  <button class="btn" type="submit">CONTINUE TO PREVIEW</button>
+  <p class="small">This is a local demo. It does not create an online account or collect a password.</p>
+ </form>
+</div>
+
+<div id="app" class="hidden">
+ <header>
+  <div class="logo">KARAN <span>CINEMA 🎬</span></div>
+  <nav aria-label="Main navigation">
+   <a onclick="go('home')">Home</a>
+   <a onclick="setType('Anime')">Anime</a>
+   <a onclick="setType('Movie')">Movies</a>
+   <a onclick="go('premium')">Premium</a>
+   <a onclick="go('watchlist')">❤️ My List</a>
+   <span id="userName"></span>
+   <button class="logout" onclick="logout()">EXIT PREVIEW</button>
+  </nav>
+ </header>
+
+ <main>
+  <div id="home" class="hero">
+   <div class="hero-copy">
+    <div class="eyebrow">Your stories start here</div>
+    <h1>Find your next<br>favorite story.</h1>
+    <p>Explore a small collection of movies and anime. Search by title, genre, or language, then save the ones you want to watch.</p>
+    <div class="hero-actions">
+     <button class="btn" onclick="go('catalog')">BROWSE CATALOG ↓</button>
+     <button class="btn-secondary" onclick="go('watchlist')">OPEN MY LIST ♥</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="search-area" aria-label="Catalog filters">
+   <input id="search" type="search" placeholder="🔍 Search title or genre..." oninput="render()" aria-label="Search catalog">
+   <select id="lang" onchange="render()" aria-label="Filter by language">
+    <option value="All">All languages</option><option>Hindi</option><option>English</option><option>Japanese</option><option>Odia</option><option>Telugu</option><option>Tamil</option>
+   </select>
+   <select id="type" onchange="render()" aria-label="Filter by type">
+    <option value="All">All titles</option><option value="Movie">Movies</option><option value="Anime">Anime</option>
+   </select>
+  </div>
+
+  <section id="catalog">
+   <div class="section-heading">
+    <div><h2 class="section-title">🎬 Explore the catalog</h2><p class="section-note" id="resultCount"></p></div>
+   </div>
+   <div class="grid" id="catalogGrid"></div>
+   <div class="empty hidden" id="catalogEmpty">No titles match those filters. Try another search or language.</div>
+  </section>
+
+  <section id="premium">
+   <div class="section-heading"><div><h2 class="section-title">👑 Membership preview</h2><p class="section-note">A preview of plans for a future version.</p></div></div>
+   <div class="plans">
+    <article class="plan"><div class="eyebrow">Start here</div><h3>FREE</h3><div class="price">₹0</div><p>Browse available titles<br>Basic viewing experience<br>Save titles to My List</p><span class="plan-status">PREVIEW</span></article>
+    <article class="plan featured"><div class="eyebrow">Coming later</div><h3>PREMIUM</h3><div class="price">₹99 <small>/ month</small></div><p>Ad-free experience<br>HD where available<br>More titles as the catalog grows</p><span class="plan-status">NOT ACTIVE</span></article>
+    <article class="plan"><div class="eyebrow">Coming later</div><h3>VIP</h3><div class="price">₹199 <small>/ month</small></div><p>Premium catalog<br>Higher quality where available<br>New features as they arrive</p><span class="plan-status">NOT ACTIVE</span></article>
+   </div>
+   <p class="small" style="text-align:center;margin-top:16px">Plans are visual previews only. No subscription or payment is processed.</p>
+  </section>
+
+  <section id="watchlist">
+   <div class="section-heading">
+    <div><h2 class="section-title">❤️ My List</h2><p class="section-note">Your saved titles stay in this browser.</p></div>
+   </div>
+   <div class="grid" id="listGrid"></div>
+   <div class="empty hidden" id="listEmpty">Your list is empty for now.<br>Use the heart button on any title to save it here.</div>
+  </section>
+ </main>
+ <footer>© 2026 KARAN CINEMA · Local preview</footer>
+</div>
+
+<div class="overlay hidden" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="overlayClose(event,'detailOverlay')">
+ <div class="modal">
+  <button class="modal-close" aria-label="Close details" onclick="closeOverlay('detailOverlay')">×</button>
+  <div id="detailContent"></div>
+ </div>
+</div>
+
+<div class="overlay hidden" id="player" role="dialog" aria-modal="true" aria-labelledby="playerTitle" onclick="overlayClose(event,'player')">
+ <div class="player-box">
+  <button class="modal-close" aria-label="Close player" onclick="closePlayer()">×</button>
+  <h2 id="playerTitle">Video player</h2>
+  <video id="video" controls playsinline></video>
+  <p id="playerMessage">Only authorized sample video sources are used.</p>
+ </div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+const data=[
+ {id:"big-buck-bunny",name:"Big Buck Bunny",type:"Movie",lang:"English",year:"2008",genre:"Animation · Comedy",rating:"8.0",img:"https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",summary:"A cheerful rabbit enjoys a peaceful day in the meadow, until three mischievous rodents arrive."},
+ {id:"sintel",name:"Sintel",type:"Movie",lang:"English",year:"2010",genre:"Animation · Adventure",rating:"7.4",img:"https://durian.blender.org/wp-content/uploads/2010/05/01_thom_celia_bridge.jpg",url:"https://test-streams.mux.dev/test_001/stream.m3u8",summary:"A young woman travels across a fantasy world in search of the dragon she once befriended."},
+ {id:"cosmos-laundromat",name:"Cosmos Laundromat",type:"Anime",lang:"English",year:"2015",genre:"Animation · Sci-Fi",rating:"Short",img:"https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500",url:"",summary:"An animated science-fiction short about an unexpected meeting and a journey into the unknown."}, {id:"anime-world",name:"Anime World",type:"Anime",lang:"Japanese",year:"2024",genre:"Anime · Fantasy",rating:"New",img:"https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500",url:"",summary:"A bright, imaginative collection for fans who enjoy animated worlds and memorable characters."},
+ {id:"movie-night",name:"Movie Night",type:"Movie",lang:"Hindi",year:"2024",genre:"Drama · Family",rating:"New",img:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500",url:"",summary:"Settle in for a relaxed movie night with a story made for sharing."},
+ {id:"action-zone",name:"Action Zone",type:"Movie",lang:"Telugu",year:"2024",genre:"Action · Thriller",rating:"New",img:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500",url:"",summary:"A fast-paced action pick for viewers looking for a little suspense and excitement."},
+ {id:"anime-dreams",name:"Anime Dreams",type:"Anime",lang:"Japanese",year:"2024",genre:"Anime · Fantasy",rating:"New",img:"https://images.unsplash.com/photo-1614583225154-5fcdda07019e?w=500",url:"",summary:"Step into a colorful animated adventure filled with wonder and discovery."},
+ {id:"odia-cinema",name:"Odia Cinema",type:"Movie",lang:"Odia",year:"2024",genre:"Drama · Regional",rating:"New",img:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=500",url:"",summary:"A home for regional stories and cinema in the Odia language."}
+];
+
+const listKey="karanCinemaV3List";
+let watchlist=readList();
+let toastTimer;
+function readList(){
+ try{return JSON.parse(localStorage.getItem(listKey)||"[]").filter(id=>data.some(item=>item.id===id));}
+ catch{return [];}
+}
+function saveList(){localStorage.setItem(listKey,JSON.stringify(watchlist));}
+function card(item){
+ const saved=watchlist.includes(item.id);
+ return '<article class="movie"><div class="poster-wrap"><img class="poster" src="'+item.img+'" alt="'+item.name+' poster" loading="lazy" onerror="this.style.opacity=.2"><span class="badge">'+item.type+'</span></div><div class="movie-info"><h3>'+item.name+'</h3><p class="movie-meta">'+item.year+' · '+item.lang+'</p><p class="summary">'+item.genre+'</p><div class="card-actions"><button type="button" data-detail="'+item.id+'">DETAILS</button><button type="button" class="save-btn '+(saved?"saved":"")+'" aria-label="'+(saved?"Remove from":"Add to")+' My List" title="'+(saved?"Remove from":"Add to")+' My List" data-save="'+item.id+'">'+(saved?"♥":"♡")+'</button></div></div></article>';
+}
+function render(){
+ const query=document.getElementById("search").value.trim().toLowerCase();
+ const lang=document.getElementById("lang").value;
+ const type=document.getElementById("type").value;
+ const filtered=data.filter(item=>{
+  const text=(item.name+" "+item.genre+" "+item.summary).toLowerCase();
+  return (!query||text.includes(query))&&(lang==="All"||item.lang===lang)&&(type==="All"||item.type===type);
+ });
+ document.getElementById("catalogGrid").innerHTML=filtered.map(card).join("");
+ document.getElementById("catalogEmpty").classList.toggle("hidden",filtered.length>0);
+ document.getElementById("resultCount").textContent=filtered.length+" title"+(filtered.length===1?"":"s");
+ const savedItems=watchlist.map(id=>data.find(item=>item.id===id)).filter(Boolean);
+ document.getElementById("listGrid").innerHTML=savedItems.map(card).join("");
+ document.getElementById("listEmpty").classList.toggle("hidden",savedItems.length>0);
+}
+function handleGridClick(event){
+ const button=event.target.closest("[data-detail],[data-save]");if(!button)return;
+ if(button.dataset.detail)showDetails(button.dataset.detail);
+ else if(button.dataset.save)toggleSaved(button.dataset.save);
+}
+document.getElementById("catalogGrid").addEventListener("click",handleGridClick);
+document.getElementById("listGrid").addEventListener("click",handleGridClick);
+function toggleSaved(id){
+ if(watchlist.includes(id)){watchlist=watchlist.filter(itemId=>itemId!==id);showToast("Removed from My List");}
+ else{watchlist.push(id);showToast("Saved to My List");}
+ saveList();render();
+}
+function showDetails(id){
+ const item=data.find(entry=>entry.id===id);if(!item)return;
+ const playButton=item.url?'<button type="button" class="btn" data-play="'+item.id+'">▶ PLAY SAMPLE</button>':'<button type="button" class="btn-secondary" disabled title="A video source has not been added yet">VIDEO COMING LATER</button>';
+ const saved=watchlist.includes(item.id);
+ document.getElementById("detailContent").innerHTML='<div class="detail-layout"><img class="detail-poster" src="'+item.img+'" alt="'+item.name+' poster"><div class="detail-copy"><div class="eyebrow">'+item.type+'</div><h2 id="detailTitle">'+item.name+'</h2><div class="detail-meta">'+item.year+' · '+item.lang+' · '+item.rating+'</div><p><strong>'+item.genre+'</strong></p><p>'+item.summary+'</p><div class="hero-actions">'+playButton+'<button type="button" class="btn-secondary" data-toggle="'+item.id+'">'+(saved?"♥ REMOVE FROM MY LIST":"♡ ADD TO MY LIST")+'</button></div></div></div>';
+ openOverlay("detailOverlay");
+}
+document.getElementById("detailContent").addEventListener("click",function(event){
+ const button=event.target.closest("[data-play],[data-toggle]");if(!button)return;
+ if(button.dataset.play)playTitle(button.dataset.play);
+ else if(button.dataset.toggle){const id=button.dataset.toggle;toggleSaved(id);showDetails(id);}
+});function setType(type){document.getElementById("type").value=type;render();go("catalog");}
+function go(id){document.getElementById(id).scrollIntoView({behavior:"smooth"});}
+function openOverlay(id){document.getElementById(id).classList.remove("hidden");document.body.style.overflow="hidden";}
+function closeOverlay(id){document.getElementById(id).classList.add("hidden");if(!document.querySelector(".overlay:not(.hidden)"))document.body.style.overflow="";}
+function overlayClose(event,id){if(event.target.id===id)closeOverlay(id);}
+function playTitle(id){
+ const item=data.find(entry=>entry.id===id);if(!item||!item.url)return;
+ closeOverlay("detailOverlay");
+ const video=document.getElementById("video");
+ const message=document.getElementById("playerMessage");
+ video.pause();video.removeAttribute("src");video.load();
+ video.src=item.url;
+ document.getElementById("playerTitle").textContent=item.name+" · Sample";
+ if(item.url.endsWith(".m3u8")&&!video.canPlayType("application/vnd.apple.mpegurl")){
+  message.textContent="This browser may not play this HLS sample stream directly. The catalog and watchlist work without playback.";
+ }else{message.textContent="Only authorized sample video sources are used.";}
+ video.onerror=function(){message.textContent="The sample stream could not be loaded. It may be unavailable or unsupported in this browser.";};
+ openOverlay("player");
+ video.play().catch(function(){});
+}
+function closePlayer(){
+ const video=document.getElementById("video");video.pause();video.removeAttribute("src");video.load();
+ closeOverlay("player");
+}
+function showToast(message){
+ const toast=document.getElementById("toast");toast.textContent=message;toast.classList.remove("hidden");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.add("hidden"),1800);
+}
+function enterApp(name){
+ const safeName=(name||"Guest").trim().slice(0,32)||"Guest";
+ sessionStorage.setItem("karanCinemaV3Name",safeName);
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("userName").textContent="Hi, "+safeName;
+ render();
+}
+function logout(){
+ sessionStorage.removeItem("karanCinemaV3Name");
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+ document.getElementById("profileName").focus();
+ window.scrollTo({top:0});
+}
+document.getElementById("welcomeForm").addEventListener("submit",function(event){
+ event.preventDefault();enterApp(document.getElementById("profileName").value);
+});
+document.addEventListener("keydown",function(event){
+ if(event.key==="Escape"){
+  if(!document.getElementById("player").classList.contains("hidden"))closePlayer();
+  else if(!document.getElementById("detailOverlay").classList.contains("hidden"))closeOverlay("detailOverlay");
+ }
+});
+window.addEventListener("load",function(){
+ setTimeout(function(){
+  document.getElementById("splash").classList.add("hidden");
+  const remembered=sessionStorage.getItem("karanCinemaV3Name");
+  if(remembered)enterApp(remembered);
+  else document.getElementById("auth").classList.remove("hidden");
+ },1700);
+});
+render();
+</script>
+</body>
+</html>
