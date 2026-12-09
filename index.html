@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b12">
-<title>KARAN CINEMA V4</title>
+<title>KARAN CINEMA V5</title>
 <style>
 :root{--bg:#090b12;--panel:#171c2b;--panel2:#111522;--line:#34394a;--pink:#ff3155;--muted:#aaa}
 *{box-sizing:border-box}
@@ -34,9 +34,14 @@ nav a:hover,nav a:focus-visible{color:var(--pink)}
 @keyframes load{to{width:100%}}
 #auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#090b12,#251020)}
 .auth-box{width:100%;max-width:410px;padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px;text-align:center;box-shadow:0 10px 40px #0008}
+.auth-profile{width:82px;height:82px;border-radius:50%;object-fit:cover;border:3px solid var(--pink);margin-bottom:8px}
 .auth-box h1{color:var(--pink)}
 .auth-box input{display:block;width:100%;padding:14px;margin:15px 0;background:#090e1a;color:white;border:1px solid #444;border-radius:8px}
 .auth-box .btn{width:100%;margin-top:8px}
+.auth-box .btn-secondary{width:100%;margin-top:8px}
+.auth-divider{display:flex;align-items:center;gap:10px;color:#999;font-size:12px;margin:16px 0}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#34394a}
+.auth-status{min-height:20px;color:#ff9aad;font-size:13px;line-height:1.5}
 .small{font-size:12px;color:#aaa;line-height:1.6}
 #app{min-height:100vh}
 .hero{position:relative;isolation:isolate;overflow:hidden;margin:24px 4%;padding:48px 34px;min-height:310px;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(100deg,#111522 2%,#291327 57%,#111522 100%);display:flex;align-items:center}
@@ -127,14 +132,23 @@ footer{text-align:center;padding:28px;color:#888;font-size:13px}
 </div>
 
 <div id="auth" class="hidden">
- <form class="auth-box" id="welcomeForm">
+ <div class="auth-box" id="welcomeForm">
+  <img src="karan-photo.jpg" class="auth-profile" alt="Karan" onerror="this.style.display='none'">
   <h1>🎬 KARAN CINEMA</h1>
-  <h2>Welcome to your cinema</h2>
-  <p style="color:#aaa">Enter a name to preview the catalog.</p>
-  <input id="profileName" maxlength="32" placeholder="Your name (optional)" autocomplete="name">
-  <button class="btn" type="submit">CONTINUE TO PREVIEW</button>
-  <p class="small">This is a local demo. It does not create an online account or collect a password.</p>
- </form>
+  <h2>Sign in to your cinema</h2>
+  <p style="color:#aaa">Use Google or enter your Gmail to receive a six-digit OTP.</p>
+  <button class="btn-secondary" type="button" onclick="signInGoogle()">CONTINUE WITH GOOGLE</button>
+  <div class="auth-divider">OR USE EMAIL OTP</div>
+  <input id="authEmail" type="email" placeholder="you@gmail.com" autocomplete="email">
+  <button class="btn" type="button" onclick="sendEmailOtp()">SEND LOGIN CODE</button>
+  <div id="otpStep" class="hidden">
+   <input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+   <button class="btn" type="button" onclick="verifyEmailOtp()">VERIFY CODE</button>
+  </div>
+  <p class="auth-status" id="authStatus" role="status" aria-live="polite">Loading sign-in…</p>
+  <button class="btn-secondary" type="button" onclick="continueGuest()">PREVIEW AS GUEST</button>
+  <p class="small">Google sign-in and OTP become active after the secure account setup is connected.</p>
+ </div>
 </div>
 
 <div id="app" class="hidden">
@@ -149,7 +163,7 @@ footer{text-align:center;padding:28px;color:#888;font-size:13px}
    <a onclick="go('watchlist')">❤️ My List</a>
    <span id="userName"></span>
    <button class="btn-secondary" id="tmdbConnectButton" onclick="openTokenModal()">CONNECT TMDB</button>
-   <button class="logout" onclick="logout()">EXIT PREVIEW</button>
+ <button class="logout" onclick="logout()">SIGN OUT</button>
   </nav>
  </header>
 
@@ -158,7 +172,7 @@ footer{text-align:center;padding:28px;color:#888;font-size:13px}
    <div class="hero-copy">
     <div class="eyebrow">Your stories start here</div>
     <h1>Find your next<br>favorite story.</h1>
-    <p>Explore a small collection of movies and anime. Search by title, genre, or language, then save the ones you want to watch.</p>
+    <p>Explore titles and watch rights-cleared videos. Full movies appear only after an authorized video file is added.</p>
     <div class="hero-actions">
      <button class="btn" onclick="go('catalog')">BROWSE CATALOG ↓</button>
      <button class="btn-secondary" onclick="go('watchlist')">OPEN MY LIST ♥</button>
@@ -198,13 +212,14 @@ footer{text-align:center;padding:28px;color:#888;font-size:13px}
    <div class="empty hidden" id="tmdbEmpty">No matching titles found. Try a different search.</div>
   </section>
   <section id="premium">
-   <div class="section-heading"><div><h2 class="section-title">👑 Membership preview</h2><p class="section-note">A preview of plans for a future version.</p></div></div>
+   <div class="section-heading"><div><h2 class="section-title">👑 KARAN CINEMA Premium</h2><p class="section-note">Sign in, then subscribe to unlock titles marked Premium.</p></div></div>
    <div class="plans">
-    <article class="plan"><div class="eyebrow">Start here</div><h3>FREE</h3><div class="price">₹0</div><p>Browse available titles<br>Basic viewing experience<br>Save titles to My List</p><span class="plan-status">PREVIEW</span></article>
-    <article class="plan featured"><div class="eyebrow">Coming later</div><h3>PREMIUM</h3><div class="price">₹99 <small>/ month</small></div><p>Ad-free experience<br>HD where available<br>More titles as the catalog grows</p><span class="plan-status">NOT ACTIVE</span></article>
-    <article class="plan"><div class="eyebrow">Coming later</div><h3>VIP</h3><div class="price">₹199 <small>/ month</small></div><p>Premium catalog<br>Higher quality where available<br>New features as they arrive</p><span class="plan-status">NOT ACTIVE</span></article>
+    <article class="plan"><div class="eyebrow">Start here</div><h3>FREE</h3><div class="price">₹0</div><p>Browse free titles<br>Watch authorized free videos<br>Save titles to My List</p><span class="plan-status">FREE</span></article>
+    <article class="plan featured"><div class="eyebrow">Monthly</div><h3>PREMIUM</h3><div class="price">₹99 <small>/ month</small></div><p>Unlock Premium titles<br>Recurring monthly plan<br>Cancel renewal inside KARAN CINEMA</p><button class="btn" type="button" onclick="subscribe('month')">CHOOSE MONTHLY</button></article>
+    <article class="plan"><div class="eyebrow">Yearly</div><h3>PREMIUM</h3><div class="price">₹499 <small>/ year</small></div><p>Unlock Premium titles<br>Recurring yearly plan<br>Cancel renewal inside KARAN CINEMA</p><button class="btn" type="button" onclick="subscribe('year')">CHOOSE YEARLY</button></article>
    </div>
-   <p class="small" style="text-align:center;margin-top:16px">Plans are visual previews only. No subscription or payment is processed.</p>
+   <p class="small" id="subscriptionStatus" style="text-align:center;margin-top:16px">Payment activates only after Razorpay confirms it to the server.</p>
+   <div style="text-align:center"><button class="btn-secondary hidden" id="cancelSubscriptionButton" type="button" onclick="cancelSubscription()">CANCEL AUTO-RENEWAL</button></div>
   </section>
 
   <section id="watchlist">
@@ -253,8 +268,14 @@ footer{text-align:center;padding:28px;color:#888;font-size:13px}
  </div>
 </div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
-const data=[
+const appConfig=window.KARAN_CINEMA_CONFIG||{};
+let supabaseClient=null;
+let currentAuthUser=null;
+let currentAccessToken="";
+let data=[
  {id:"big-buck-bunny",name:"Big Buck Bunny",type:"Movie",lang:"English",year:"2008",genre:"Animation · Comedy",rating:"8.0",img:"https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217",url:"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",summary:"A cheerful rabbit enjoys a peaceful day in the meadow, until three mischievous rodents arrive."},
  {id:"sintel",name:"Sintel",type:"Movie",lang:"English",year:"2010",genre:"Animation · Adventure",rating:"7.4",img:"https://durian.blender.org/wp-content/uploads/2010/05/01_thom_celia_bridge.jpg",url:"https://test-streams.mux.dev/test_001/stream.m3u8",summary:"A young woman travels across a fantasy world in search of the dragon she once befriended."},
  {id:"cosmos-laundromat",name:"Cosmos Laundromat",type:"Anime",lang:"English",year:"2015",genre:"Animation · Sci-Fi",rating:"Short",img:"https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500",url:"",summary:"An animated science-fiction short about an unexpected meeting and a journey into the unknown."}, {id:"anime-world",name:"Anime World",type:"Anime",lang:"Japanese",year:"2024",genre:"Anime · Fantasy",rating:"New",img:"https://images.unsplash.com/photo-1578632767115-351597cf2477?w=500",url:"",summary:"A bright, imaginative collection for fans who enjoy animated worlds and memorable characters."},
@@ -274,7 +295,7 @@ function readList(){
 function saveList(){localStorage.setItem(listKey,JSON.stringify(watchlist));}
 function card(item){
  const saved=watchlist.includes(item.id);
- return '<article class="movie"><div class="poster-wrap"><img class="poster" src="'+item.img+'" alt="'+item.name+' poster" loading="lazy" onerror="this.style.opacity=.2"><span class="badge">'+item.type+'</span></div><div class="movie-info"><h3>'+item.name+'</h3><p class="movie-meta">'+item.year+' · '+item.lang+'</p><p class="summary">'+item.genre+'</p><div class="card-actions"><button type="button" data-detail="'+item.id+'">DETAILS</button><button type="button" class="save-btn '+(saved?"saved":"")+'" aria-label="'+(saved?"Remove from":"Add to")+' My List" title="'+(saved?"Remove from":"Add to")+' My List" data-save="'+item.id+'">'+(saved?"♥":"♡")+'</button></div></div></article>';
+ return '<article class="movie"><div class="poster-wrap"><img class="poster" src="'+item.img+'" alt="'+item.name+' poster" loading="lazy" onerror="this.style.opacity=.2"><span class="badge">'+(item.isPremium?'PREMIUM':item.type)+'</span></div><div class="movie-info"><h3>'+item.name+'</h3><p class="movie-meta">'+item.year+' · '+item.lang+'</p><p class="summary">'+item.genre+'</p><div class="card-actions"><button type="button" data-detail="'+item.id+'">DETAILS</button><button type="button" class="save-btn '+(saved?"saved":"")+'" aria-label="'+(saved?"Remove from":"Add to")+' My List" title="'+(saved?"Remove from":"Add to")+' My List" data-save="'+item.id+'">'+(saved?"♥":"♡")+'</button></div></div></article>';
 }
 function render(){
  const query=document.getElementById("search").value.trim().toLowerCase();
@@ -305,9 +326,9 @@ function toggleSaved(id){
 }
 function showDetails(id){
  const item=data.find(entry=>entry.id===id);if(!item)return;
- const playButton=item.url?'<button type="button" class="btn" data-play="'+item.id+'">▶ PLAY SAMPLE</button>':'<button type="button" class="btn-secondary" disabled title="A video source has not been added yet">VIDEO COMING LATER</button>';
+ const playButton=(item.url||item.storageAssetId)?'<button type="button" class="btn" data-play="'+item.id+'">▶ PLAY '+(item.storageAssetId?'VIDEO':'SAMPLE')+'</button>':'<button type="button" class="btn-secondary" disabled title="An authorized video source has not been added yet">VIDEO COMING LATER</button>';
  const saved=watchlist.includes(item.id);
- document.getElementById("detailContent").innerHTML='<div class="detail-layout"><img class="detail-poster" src="'+item.img+'" alt="'+item.name+' poster"><div class="detail-copy"><div class="eyebrow">'+item.type+'</div><h2 id="detailTitle">'+item.name+'</h2><div class="detail-meta">'+item.year+' · '+item.lang+' · '+item.rating+'</div><p><strong>'+item.genre+'</strong></p><p>'+item.summary+'</p><div class="hero-actions">'+playButton+'<button type="button" class="btn-secondary" data-toggle="'+item.id+'">'+(saved?"♥ REMOVE FROM MY LIST":"♡ ADD TO MY LIST")+'</button></div></div></div>';
+ document.getElementById("detailContent").innerHTML='<div class="detail-layout"><img class="detail-poster" src="'+item.img+'" alt="'+item.name+' poster"><div class="detail-copy"><div class="eyebrow">'+item.type+(item.isPremium?' · PREMIUM':'')+'</div><h2 id="detailTitle">'+item.name+'</h2><div class="detail-meta">'+item.year+' · '+item.lang+' · '+item.rating+'</div><p><strong>'+item.genre+'</strong></p><p>'+item.summary+'</p><div class="hero-actions">'+playButton+'<button type="button" class="btn-secondary" data-toggle="'+item.id+'">'+(saved?"♥ REMOVE FROM MY LIST":"♡ ADD TO MY LIST")+'</button></div></div></div>';
  openOverlay("detailOverlay");
 }
 document.getElementById("detailContent").addEventListener("click",function(event){
@@ -319,18 +340,28 @@ function go(id){document.getElementById(id).scrollIntoView({behavior:"smooth"});
 function openOverlay(id){document.getElementById(id).classList.remove("hidden");document.body.style.overflow="hidden";}
 function closeOverlay(id){document.getElementById(id).classList.add("hidden");if(!document.querySelector(".overlay:not(.hidden)"))document.body.style.overflow="";}
 function overlayClose(event,id){if(event.target.id===id)closeOverlay(id);}
-function playTitle(id){
- const item=data.find(entry=>entry.id===id);if(!item||!item.url)return;
+async function playTitle(id){
+ const item=data.find(entry=>entry.id===id);if(!item||(!item.url&&!item.storageAssetId))return;
  closeOverlay("detailOverlay");
  const video=document.getElementById("video");
  const message=document.getElementById("playerMessage");
  video.pause();video.removeAttribute("src");video.load();
- video.src=item.url;
- document.getElementById("playerTitle").textContent=item.name+" · Sample";
- if(item.url.endsWith(".m3u8")&&!video.canPlayType("application/vnd.apple.mpegurl")){
+ let videoUrl=item.url;
+ if(item.storageAssetId){
+  const endpoint=getFunctionsUrl();
+  if(!endpoint||!appConfig.supabaseAnonKey){showToast("Connect the Supabase project first");return;}
+  try{
+   const headers={"Content-Type":"application/json","apikey":appConfig.supabaseAnonKey,"Authorization":"Bearer "+(currentAccessToken||appConfig.supabaseAnonKey)};
+   const response=await fetch(endpoint+"/get-playback-url",{method:"POST",headers:headers,body:JSON.stringify({assetId:item.storageAssetId})});
+   const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Playback is not available.");videoUrl=payload.url;
+  }catch(error){message.textContent=error.message;openOverlay("player");return;}
+ }
+ video.src=videoUrl;
+ document.getElementById("playerTitle").textContent=item.name+(item.storageAssetId?(item.isPremium?" · Premium":" · Free"):" · Sample");
+ if(videoUrl&&videoUrl.endsWith(".m3u8")&&!video.canPlayType("application/vnd.apple.mpegurl")){
   message.textContent="This browser may not play this HLS sample stream directly. The catalog and watchlist work without playback.";
- }else{message.textContent="Only authorized sample video sources are used.";}
- video.onerror=function(){message.textContent="The sample stream could not be loaded. It may be unavailable or unsupported in this browser.";};
+ }else{message.textContent=item.storageAssetId?"Authorized video. This temporary playback link expires in four hours.":"Authorized sample stream.";}
+ video.onerror=function(){message.textContent="The video could not be loaded. The file may be unavailable or unsupported in this browser.";};
  openOverlay("player");
  video.play().catch(function(){});
 }
@@ -421,24 +452,118 @@ function searchTmdb(event){
  const query=document.getElementById("tmdbQuery").value.trim();
  loadTmdb(query?"all":document.getElementById("tmdbKind").value);
 }
-function enterApp(name){
+function isConfigured(value){return Boolean(value&&value.indexOf("PASTE_")!==0);}
+function getFunctionsUrl(){
+ if(isConfigured(appConfig.functionsBaseUrl))return appConfig.functionsBaseUrl.replace(/\/$/,"");
+ if(isConfigured(appConfig.supabaseUrl))return appConfig.supabaseUrl.replace(/\/$/,"")+"/functions/v1";
+ return "";
+}
+function setAuthStatus(message){const status=document.getElementById("authStatus");if(status)status.textContent=message;}
+function enterApp(name,isAuthenticated){
  const safeName=(name||"Guest").trim().slice(0,32)||"Guest";
- sessionStorage.setItem("karanCinemaV3Name",safeName);
+ if(!isAuthenticated)sessionStorage.setItem("karanCinemaGuestName",safeName);
  document.getElementById("auth").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
- document.getElementById("userName").textContent="Hi, "+safeName;
+ document.getElementById("userName").textContent=(isAuthenticated?"Hi, ":"Guest · ")+safeName;
  render();
 }
-function logout(){
- sessionStorage.removeItem("karanCinemaV3Name");
+function showSignIn(message){
  document.getElementById("app").classList.add("hidden");
  document.getElementById("auth").classList.remove("hidden");
- document.getElementById("profileName").focus();
+ if(message)setAuthStatus(message);
+}
+function continueGuest(){enterApp("Guest",false);}
+async function signInGoogle(){
+ if(!supabaseClient){setAuthStatus("Secure sign-in is not connected yet. Guest preview is available.");return;}
+ setAuthStatus("Opening Google sign-in…");
+ const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.href.split("#")[0]}});
+ if(error)setAuthStatus(error.message);
+}
+async function sendEmailOtp(){
+ if(!supabaseClient){setAuthStatus("Secure sign-in is not connected yet. Guest preview is available.");return;}
+ const email=document.getElementById("authEmail").value.trim();
+ if(!email){setAuthStatus("Enter your Gmail address first.");return;}
+ setAuthStatus("Sending the six-digit login code…");
+ const {error}=await supabaseClient.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});
+ if(error){setAuthStatus(error.message);return;}
+ document.getElementById("otpStep").classList.remove("hidden");
+ setAuthStatus("Check your email and enter the six-digit code here.");
+ document.getElementById("authOtp").focus();
+}
+async function verifyEmailOtp(){
+ if(!supabaseClient)return;
+ const email=document.getElementById("authEmail").value.trim();
+ const token=document.getElementById("authOtp").value.trim();
+ if(!email||!/^\d{6}$/.test(token)){setAuthStatus("Enter the six-digit code from your email.");return;}
+ setAuthStatus("Checking your code…");
+ const {error}=await supabaseClient.auth.verifyOtp({email:email,token:token,type:"email"});
+ if(error)setAuthStatus(error.message);
+}
+function handleAuthSession(session){
+ currentAuthUser=session&&session.user?session.user:null;
+ currentAccessToken=session&&session.access_token?session.access_token:"";
+ if(currentAuthUser){
+  const displayName=currentAuthUser.user_metadata?.full_name||currentAuthUser.user_metadata?.name||currentAuthUser.email||"Member";
+  enterApp(displayName,true);loadSubscriptionStatus();
+ }else if(sessionStorage.getItem("karanCinemaGuestName"))enterApp("Guest",false);
+ else showSignIn("Sign in with Google or use the six-digit email code.");
+}
+async function logout(){
+ sessionStorage.removeItem("karanCinemaGuestName");
+ if(supabaseClient&&currentAuthUser){await supabaseClient.auth.signOut();}
+ currentAuthUser=null;currentAccessToken="";showSignIn("You have signed out.");
  window.scrollTo({top:0});
 }
-document.getElementById("welcomeForm").addEventListener("submit",function(event){
- event.preventDefault();enterApp(document.getElementById("profileName").value);
-});
+async function loadLicensedCatalog(){
+ if(!supabaseClient)return;
+ const {data:rows,error}=await supabaseClient.from("catalog").select("id,title,type,language,release_year,genre,rating,poster_url,summary,is_premium").order("title");
+ if(error){console.warn("Catalog is not connected yet:",error.message);return;}
+ const licensed=rows.map(row=>({id:row.id,name:row.title,type:row.type,lang:row.language,year:row.release_year||"",genre:row.genre||"",rating:row.rating||"",img:row.poster_url||"",url:"",storageAssetId:row.id,isPremium:Boolean(row.is_premium),summary:row.summary||""}));
+ data=[...data.filter(item=>!item.storageAssetId),...licensed];
+ watchlist=readList();render();
+}
+async function loadSubscriptionStatus(){
+ const label=document.getElementById("subscriptionStatus");
+ if(!label||!supabaseClient||!currentAuthUser)return;
+ const {data:rows,error}=await supabaseClient.from("user_subscriptions").select("status,plan_period,expires_at,updated_at,cancel_at_cycle_end").eq("user_id",currentAuthUser.id).order("updated_at",{ascending:false}).limit(1);
+ if(error){label.textContent="Subscription status will appear after billing setup is complete.";return;}
+ const active=(rows||[]).find(row=>row.status==="active"&&row.expires_at&&new Date(row.expires_at)>new Date());
+ const cancelButton=document.getElementById("cancelSubscriptionButton");
+ if(cancelButton)cancelButton.classList.toggle("hidden",!active||Boolean(active.cancel_at_cycle_end));
+ label.textContent=active?(active.cancel_at_cycle_end?"Auto-renewal is cancelled; Premium stays active until "+new Date(active.expires_at).toLocaleDateString("en-IN"):"Premium is active · "+(active.plan_period==="year"?"yearly":"monthly")+" plan"):"No active Premium subscription. Payment activates after Razorpay confirms it.";
+}
+async function cancelSubscription(){
+ if(!supabaseClient||!currentAuthUser){showSignIn("Sign in to manage your Premium subscription.");return;}
+ if(!window.confirm("Cancel auto-renewal at the end of the current billing period? Your Premium access continues until then."))return;
+ const endpoint=getFunctionsUrl();
+ try{
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError||!sessionData.session)throw new Error("Sign in again before cancelling.");
+  const response=await fetch(endpoint+"/cancel-subscription",{method:"POST",headers:{"Content-Type":"application/json","apikey":appConfig.supabaseAnonKey,"Authorization":"Bearer "+sessionData.session.access_token},body:"{}"});
+  const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Could not cancel auto-renewal.");
+  showToast("Auto-renewal cancelled. Premium remains until the paid period ends.");
+  setTimeout(loadSubscriptionStatus,1000);
+ }catch(error){showToast(error.message||"Could not cancel auto-renewal.");}
+}
+function loadCheckoutScript(){
+ if(window.Razorpay)return Promise.resolve();
+ return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://checkout.razorpay.com/v1/checkout.js";script.onload=resolve;script.onerror=()=>reject(new Error("Could not load secure checkout."));document.head.appendChild(script);});
+}
+async function subscribe(period){
+ if(!supabaseClient||!currentAuthUser){showSignIn("Sign in with Gmail or Google before choosing a Premium plan.");return;}
+ const endpoint=getFunctionsUrl();
+ if(!isConfigured(appConfig.razorpayKeyId)||!endpoint){showToast("Razorpay setup is not connected yet");return;}
+ try{
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError||!sessionData.session)throw new Error("Sign in again before subscribing.");
+  const response=await fetch(endpoint+"/create-subscription",{method:"POST",headers:{"Content-Type":"application/json","apikey":appConfig.supabaseAnonKey,"Authorization":"Bearer "+sessionData.session.access_token},body:JSON.stringify({period:period})});
+  const payload=await response.json();if(!response.ok)throw new Error(payload.error||"Could not start checkout.");
+  await loadCheckoutScript();
+  const checkout=new Razorpay({key:payload.keyId,subscription_id:payload.subscriptionId,name:"KARAN CINEMA",description:period==="year"?"Premium · ₹499/year":"Premium · ₹99/month",theme:{color:"#ff3155"},handler:function(){showToast("Payment received. Waiting for secure confirmation…");setTimeout(loadSubscriptionStatus,4000);}});
+  checkout.on("payment.failed",function(){showToast("Payment did not complete. Please try again.");});
+  checkout.open();
+ }catch(error){showToast(error.message||"Subscription setup is not complete.");}
+}
 document.addEventListener("keydown",function(event){
  if(event.key==="Escape"){
   if(!document.getElementById("player").classList.contains("hidden"))closePlayer();
@@ -447,12 +572,19 @@ document.addEventListener("keydown",function(event){
  }
 });
 window.addEventListener("load",function(){
- setTimeout(function(){
+ setTimeout(async function(){
   document.getElementById("splash").classList.add("hidden");
-  const remembered=sessionStorage.getItem("karanCinemaV3Name");
-  if(remembered)enterApp(remembered);
-  else document.getElementById("auth").classList.remove("hidden");
- },1700);
+  if(window.supabase&&window.supabase.createClient&&isConfigured(appConfig.supabaseUrl)&&isConfigured(appConfig.supabaseAnonKey)){
+   supabaseClient=window.supabase.createClient(appConfig.supabaseUrl,appConfig.supabaseAnonKey);
+   supabaseClient.auth.onAuthStateChange(function(_event,session){handleAuthSession(session);});
+   const {data:sessionData,error}=await supabaseClient.auth.getSession();
+   if(!error)handleAuthSession(sessionData.session);
+   else showSignIn("Sign in with Google or use the six-digit email code.");
+   loadLicensedCatalog();
+  }else{
+   showSignIn("Supabase account setup is not connected yet. You can preview as a guest.");
+  }
+ },700);
 });
 render();
 updateTmdbConnection();
